@@ -1,11 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 72" role="img" aria-label="jlima">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 76" role="img" aria-label="JLima">
   <defs>
-    <linearGradient id="traco" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102a36"/>
+      <stop offset="1" stop-color="#17475c"/>
+    </linearGradient>
+    <linearGradient id="dot" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#00a67e"/>
       <stop offset="1" stop-color="#1b6f8f"/>
     </linearGradient>
   </defs>
-  <text x="2" y="46" font-family="'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#102a36">j<tspan fill="#00a67e">lima</tspan></text>
-  <path d="M6 60 C 60 50, 150 50, 226 58" fill="none" stroke="url(#traco)" stroke-width="5" stroke-linecap="round"/>
-  <path d="M214 48 L228 58 L212 64" fill="none" stroke="#1b6f8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Símbolo: monograma JL geométrico -->
+  <rect x="4" y="6" width="64" height="64" rx="18" fill="url(#tile)"/>
+  <path d="M35 22v22a10 10 0 0 1-20 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M47 22v32h12" fill="none" stroke="#00c896" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wordmark -->
+  <text x="84" y="55" font-family="'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif" font-size="50" font-weight="800" letter-spacing="-2.5" fill="#102a36">J<tspan fill="#00a67e">L</tspan>ima</text>
+  <rect x="218" y="46" width="9" height="9" rx="2.5" fill="url(#dot)"/>
 </svg>

@@ -13,7 +13,7 @@ h1,h2,h3{letter-spacing:-.015em}
 /* Cabeçalho */
 .topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:1rem;padding:.65rem 1rem;background:rgba(255,255,255,.97);border-bottom:1px solid var(--linha)}
 .marca{text-decoration:none;line-height:1;display:flex;flex-direction:column}
-.marca img{display:block;height:32px;width:auto}
+.marca img{display:block;height:38px;width:auto}
 .marca small{font-weight:600;font-size:.64rem;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase;margin-top:.2rem}
 .topo nav{display:none;margin-left:auto;gap:1.4rem}
 .topo nav a{color:var(--tinta);text-decoration:none;font-size:.95rem;font-weight:600}
@@ -75,7 +75,7 @@ h2{font-size:1.6rem;line-height:1.25;margin:0 0 .6rem}
 .cta-final p{margin:0 0 1.2rem;color:#c4d6d2;max-width:38rem}
 
 footer{max-width:1080px;margin:0 auto;padding:2rem 1rem 5.5rem;color:var(--cinza);font-size:.95rem;border-top:1px solid var(--linha)}
-footer img{display:block;height:28px;width:auto;margin-bottom:.8rem}
+footer img{display:block;height:34px;width:auto;margin-bottom:.8rem}
 footer p{margin:.25rem 0}
 footer a{font-weight:600;text-decoration:none}
 footer a:hover{text-decoration:underline}
@@ -98,4 +98,6 @@ footer a:hover{text-decoration:underline}
 }
 @media(max-width:759px){
   .etapas{grid-template-columns:1fr}
+  .marca img{height:36px}
+  .marca small{display:none}
 }
