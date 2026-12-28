@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&M Auto Peças — demonstração</title>
+<meta name="description" content="Demonstração de catálogo online e gestão de pedidos, estoque e entregas para autopeças. Dados fictícios.">
+<style>
+:root{--navy:#0a1628;--sapphire:#2451c6;--ice:#dbe7ff;--bg:#f7f9fc;--card:#fff;--ink:#16233a;--muted:#5b6b84;--line:#e2e9f4;--ok:#12805c;--warn:#b45309;--warnbg:#fff7e8;--okbg:#e9f7f1;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0}
+input,select{font:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+header{background:linear-gradient(135deg,var(--navy) 0%,#12294d 70%,var(--sapphire) 130%);color:#fff}
+.head-in{max-width:1080px;margin:0 auto;padding:22px 16px 18px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;letter-spacing:.5px}
+.mark span{color:#8fb2ff}
+.brand h1{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.brand p{color:#b9cbe9;font-size:13.5px;margin-top:2px}
+.demo-flag{display:inline-block;margin-top:14px;background:#f5b301;color:#231a00;font-weight:700;font-size:12.5px;padding:5px 12px;border-radius:999px}
+.tabs{display:flex;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px;border-radius:14px}
+.tabs button{flex:1;padding:12px 8px;border-radius:10px;background:transparent;color:#cfe0ff;font-weight:700;font-size:15px;transition:.15s}
+.tabs button small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:2px}
+.tabs button.active{background:#fff;color:var(--navy);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+section.view{display:none;padding-top:22px}
+section.view.active{display:block}
+.toolbar{display:flex;flex-direction:column;gap:12px}
+.search{display:flex;gap:8px}
+.search input{flex:1;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px;outline:none}
+.search input:focus{border-color:var(--sapphire)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips button{white-space:nowrap;padding:8px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:13.5px;color:var(--muted)}
+.chips button.active{background:var(--sapphire);border-color:var(--sapphire);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.part{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px}
+.part .cat{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sapphire)}
+.part h3{font-size:16px;line-height:1.3}
+.part .app{font-size:13px;color:var(--muted)}
+.part .code{font-size:12px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.part .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
+.price{font-size:19px;font-weight:800;color:var(--navy)}
+.price small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.stock{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.stock.ok{background:var(--okbg);color:var(--ok)}
+.stock.low{background:var(--warnbg);color:var(--warn)}
+.stock.out{background:#fdecec;color:#b3261e}
+.add{margin-top:10px;background:var(--sapphire);color:#fff;font-weight:700;padding:11px;border-radius:10px;width:100%}
+.add:disabled{background:#c4cfe0;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0}
+.cartbar{position:sticky;bottom:14px;margin-top:20px;background:var(--navy);color:#fff;border-radius:16px;padding:16px 18px;display:none;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(10,22,40,.35)}
+.cartbar.show{display:flex}
+.cartbar .info{flex:1}
+.cartbar .info b{font-size:17px}
+.cartbar .info span{display:block;font-size:12.5px;color:#b9cbe9}
+.cartbar button{background:#f5b301;color:#231a00;font-weight:800;padding:13px 20px;border-radius:11px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:18px}
+.panel h2{font-size:18px;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.cartline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.cartline .qty{display:flex;align-items:center;gap:8px}
+.cartline .qty button{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-weight:800}
+.total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding:14px 0 4px}
+.freight{font-size:13px;color:var(--ok);font-weight:700}
+form.checkout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+form.checkout label{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+form.checkout input,form.checkout select{padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink);background:#fff}
+form.checkout .full{grid-column:1/-1}
+.confirm-btn{grid-column:1/-1;background:var(--ok);color:#fff;font-weight:800;font-size:16px;padding:15px;border-radius:12px;margin-top:4px}
+.success{display:none;text-align:center;padding:10px 0}
+.success.show{display:block}
+.success .badge{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--okbg);color:var(--ok);font-size:32px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.success h3{font-size:20px}
+.success p{color:var(--muted);margin:8px 0 18px;font-size:14.5px}
+.success button{background:var(--sapphire);color:#fff;font-weight:700;padding:13px 22px;border-radius:11px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi b{font-size:30px;color:var(--navy);display:block;line-height:1}
+.kpi span{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi.alert b{color:var(--warn)}
+.order{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.order .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.order .num{font-weight:800;color:var(--navy)}
+.order .who{font-size:13.5px;color:var(--muted)}
+.order .items{font-size:14px;margin:8px 0;color:var(--ink)}
+.order .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pill{font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px}
+.pill.novo{background:#e3ecff;color:var(--sapphire)}
+.pill.separando{background:var(--warnbg);color:var(--warn)}
+.pill.entrega{background:#efe6ff;color:#6d28d9}
+.pill.entregue{background:var(--okbg);color:var(--ok)}
+.advance{background:var(--navy);color:#fff;font-weight:700;padding:9px 16px;border-radius:9px;font-size:13.5px}
+.advance:disabled{background:#c4cfe0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+tr.lowrow td{background:var(--warnbg)}
+.delivery{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;flex-wrap:wrap}
+.delivery b{color:var(--navy)}
+.delivery .where{color:var(--muted);font-size:13px}
+h2.sec{font-size:19px;margin:26px 0 12px;color:var(--navy)}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+footer b{color:var(--navy)}
+@media(max-width:560px){form.checkout{grid-template-columns:1fr}.brand h1{font-size:21px}.tabs button{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="mark">S<span>&amp;</span>M</div>
+      <div>
+        <h1>S&amp;M Auto Peças</h1>
+        <p>Catálogo online · pedidos · tele-entrega em Gravataí/RS</p>
+      </div>
+    </div>
+    <span class="demo-flag">Demonstração — dados fictícios</span>
+    <nav class="tabs" aria-label="Visões da demonstração">
+      <button id="tab-cliente" class="active" onclick="showView('cliente')">Visão do cliente<small>catálogo e pedido online</small></button>
+      <button id="tab-empresa" onclick="showView('empresa')">Visão da empresa<small>pedidos, estoque e entregas</small></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ VISÃO DO CLIENTE ============ -->
+  <section id="view-cliente" class="view active">
+    <div class="toolbar">
+      <div class="search">
+        <input id="busca" type="search" placeholder="Buscar peça ou código… ex.: pastilha, filtro, SM-1042" oninput="renderCatalog()">
+      </div>
+      <div class="chips" id="categorias"></div>
+    </div>
+    <div class="grid" id="catalogo"></div>
+
+    <div class="cartbar" id="cartbar">
+      <div class="info"><b id="cart-total">R$ 0,00</b><span id="cart-count">0 itens · tele-entrega grátis em Gravataí</span></div>
+      <button onclick="openCheckout()">Finalizar pedido</button>
+    </div>
+
+    <div class="panel" id="checkout" style="display:none">
+      <h2>Finalizar pedido</h2>
+      <p class="sub">Confira os itens e confirme. Na versão real, o pedido cai direto no painel da loja.</p>
+      <div id="cart-lines"></div>
+      <div class="total"><span>Total</span><span id="checkout-total">R$ 0,00</span></div>
+      <p class="freight">Tele-entrega grátis em Gravataí · pagamento na entrega ou Pix</p>
+      <form class="checkout" onsubmit="placeOrder(event)">
+        <label>Nome<input id="f-nome" value="Carlos Exemplo" required></label>
+        <label>Telefone / WhatsApp<input id="f-tel" value="(51) 99999-0000" required></label>
+        <label class="full">Endereço de entrega<input id="f-end" value="Rua das Palmeiras, 123 — Morada do Vale" required></label>
+        <label>Bairro
+          <select id="f-bairro">
+            <option>Morada do Vale</option><option>Centro</option><option>Parque dos Anjos</option>
+            <option>Bom Sucesso</option><option>Cohab</option><option>São Vicente</option>
+          </select>
+        </label>
+        <label>Pagamento
+          <select id="f-pag"><option>Pix na entrega</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
+        </label>
+        <button class="confirm-btn" type="submit">Confirmar pedido</button>
+      </form>
+      <div class="success" id="success">
+        <div class="badge">✓</div>
+        <h3 id="success-title">Pedido confirmado!</h3>
+        <p id="success-text"></p>
+        <button onclick="showView('empresa')">Ver o pedido chegando na gestão →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VISÃO DA EMPRESA ============ -->
+  <section id="view-empresa" class="view">
+    <div class="kpis" id="kpis"></div>
+
+    <h2 class="sec">Pedidos recebidos</h2>
+    <div id="orders"></div>
+
+    <h2 class="sec">Entregas de hoje</h2>
+    <div class="panel" style="margin-top:0"><div id="deliveries"></div></div>
+
+    <h2 class="sec">Estoque</h2>
+    <div class="panel" style="margin-top:0;overflow-x:auto">
+      <table>
+        <thead><tr><th>Código</th><th>Peça</th><th>Categoria</th><th>Preço</th><th>Qtd.</th><th>Situação</th></tr></thead>
+        <tbody id="stock-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <b>S&amp;M Auto Peças — demonstração</b> · peças, preços, clientes e pedidos fictícios, só para mostrar o sistema funcionando.<br>
+    Sistema sob medida por <b>JLima Desenvolvimento de Softwares sob medida</b> — do catálogo do cliente à gestão de pedidos, estoque e entregas.
+  </footer>
+</main>
+
+<script>
+var CATEGORIES = ["Todas","Freios","Suspensão","Motor","Filtros","Elétrica","Acessórios"];
+var parts = [
+  {id:1, code:"SM-1042", name:"Pastilha de freio dianteira (jogo)", app:"Gol / Voyage / Saveiro 2013–2023", cat:"Freios", price:89.90, qty:14},
+  {id:2, code:"SM-1043", name:"Disco de freio ventilado (par)", app:"Onix / Prisma 2013–2019", cat:"Freios", price:219.90, qty:6},
+  {id:3, code:"SM-1051", name:"Cilindro mestre de freio", app:"Palio / Siena 2008–2016", cat:"Freios", price:164.90, qty:3},
+  {id:4, code:"SM-2010", name:"Amortecedor dianteiro (unidade)", app:"HB20 2012–2019", cat:"Suspensão", price:289.90, qty:8},
+  {id:5, code:"SM-2022", name:"Kit batente e coifa do amortecedor", app:"Fox / CrossFox 2004–2021", cat:"Suspensão", price:74.90, qty:2},
+  {id:6, code:"SM-2035", name:"Bandeja de suspensão com pivô", app:"Uno / Mobi 2011–2024", cat:"Suspensão", price:199.90, qty:5},
+  {id:7, code:"SM-3018", name:"Kit correia dentada + tensor", app:"Motor EA111 1.0/1.6", cat:"Motor", price:249.90, qty:7},
+  {id:8, code:"SM-3026", name:"Bomba d'água", app:"Celta / Corsa / Agile 1.0–1.4", cat:"Motor", price:139.90, qty:4},
+  {id:9, code:"SM-3040", name:"Junta do cabeçote (aço)", app:"Fire 1.0/1.4 8v", cat:"Motor", price:119.90, qty:0},
+  {id:10, code:"SM-4011", name:"Filtro de óleo", app:"Linha VW / Fiat / GM (rosca 3/4)", cat:"Filtros", price:29.90, qty:42},
+  {id:11, code:"SM-4019", name:"Filtro de ar do motor", app:"Onix / Cobalt / Spin 1.4–1.8", cat:"Filtros", price:44.90, qty:18},
+  {id:12, code:"SM-4027", name:"Filtro de combustível", app:"Gol / Fox / Polo flex", cat:"Filtros", price:34.90, qty:3},
+  {id:13, code:"SM-4033", name:"Filtro de cabine (ar-condicionado)", app:"HB20 / Creta 2012–2024", cat:"Filtros", price:39.90, qty:11},
+  {id:14, code:"SM-5015", name:"Bateria 60Ah selada (base de troca)", app:"Carros 1.0–1.6 com ar", cat:"Elétrica", price:429.90, qty:5},
+  {id:15, code:"SM-5029", name:"Motor de arranque", app:"Palio / Uno Fire 1.0", cat:"Elétrica", price:389.90, qty:2},
+  {id:16, code:"SM-5038", name:"Lâmpada H4 super branca (par)", app:"Farol principal H4", cat:"Elétrica", price:59.90, qty:26},
+  {id:17, code:"SM-6012", name:"Palheta do limpador 22\" (unidade)", app:"Universal gancho", cat:"Acessórios", price:34.90, qty:31},
+  {id:18, code:"SM-6020", name:"Óleo lubrificante 5W30 sintético 1L", app:"Motores flex modernos", cat:"Acessórios", price:49.90, qty:24}
+];
+var STATUS = ["Novo","Separando","Saiu para entrega","Entregue"];
+var orders = [
+  {num:1043, client:"Oficina do Zé (exemplo)", bairro:"Centro", items:[{name:"Pastilha de freio dianteira (jogo)",qty:2,price:89.90},{name:"Filtro de óleo",qty:4,price:29.90}], status:3, when:"08:12"},
+  {num:1044, client:"Maria Exemplo", bairro:"Parque dos Anjos", items:[{name:"Bateria 60Ah selada (base de troca)",qty:1,price:429.90}], status:2, when:"09:05"},
+  {num:1045, client:"Auto Elétrica Silva (exemplo)", bairro:"Bom Sucesso", items:[{name:"Lâmpada H4 super branca (par)",qty:6,price:59.90}], status:1, when:"09:47"},
+  {num:1046, client:"João Exemplo", bairro:"Cohab", items:[{name:"Amortecedor dianteiro (unidade)",qty:2,price:289.90},{name:"Kit batente e coifa do amortecedor",qty:1,price:74.90}], status:0, when:"10:20"},
+  {num:1047, client:"Pedro Exemplo", bairro:"São Vicente", items:[{name:"Filtro de ar do motor",qty:1,price:44.90},{name:"Óleo lubrificante 5W30 sintético 1L",qty:4,price:49.90}], status:0, when:"10:38"}
+];
+var nextOrder = 1048;
+var cart = {};
+var activeCat = "Todas";
+var LOW = 3;
+
+function money(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function partById(id){for(var i=0;i<parts.length;i++)if(parts[i].id===id)return parts[i];return null;}
+function stockBadge(p){
+  if(p.qty<=0)return '<span class="stock out">Esgotado</span>';
+  if(p.qty<=LOW)return '<span class="stock low">Últimas '+p.qty+' un.</span>';
+  return '<span class="stock ok">Em estoque</span>';
+}
+function showView(v){
+  document.getElementById("view-cliente").classList.toggle("active",v==="cliente");
+  document.getElementById("view-empresa").classList.toggle("active",v==="empresa");
+  document.getElementById("tab-cliente").classList.toggle("active",v==="cliente");
+  document.getElementById("tab-empresa").classList.toggle("active",v==="empresa");
+  if(v==="empresa")renderManagement();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderCategories(){
+  var html="";
+  CATEGORIES.forEach(function(c){
+    html+='<button class="'+(c===activeCat?"active":"")+'" onclick="setCat(\''+c+'\')">'+c+"</button>";
+  });
+  document.getElementById("categorias").innerHTML=html;
+}
+function setCat(c){activeCat=c;renderCategories();renderCatalog();}
+function renderCatalog(){
+  var q=(document.getElementById("busca").value||"").toLowerCase().trim();
+  var list=parts.filter(function(p){
+    if(activeCat!=="Todas"&&p.cat!==activeCat)return false;
+    if(!q)return true;
+    return (p.name+" "+p.code+" "+p.app+" "+p.cat).toLowerCase().indexOf(q)>=0;
+  });
+  var html="";
+  if(!list.length)html='<div class="empty">Nenhuma peça encontrada para essa busca.<br>Na versão real, o cliente chama no WhatsApp e a loja confirma a aplicação.</div>';
+  list.forEach(function(p){
+    var inCart=cart[p.id]||0;
+    html+='<article class="part"><span class="cat">'+p.cat+'</span><h3>'+p.name+'</h3>'
+      +'<span class="app">Aplicação: '+p.app+'</span><span class="code">Cód. '+p.code+'</span>'
+      +'<div class="row"><span class="price">'+money(p.price)+'<small>à vista no Pix ou na entrega</small></span>'+stockBadge(p)+'</div>'
+      +'<button class="add" '+(p.qty<=0||inCart>=p.qty?"disabled":"")+' onclick="addToCart('+p.id+')">'
+      +(p.qty<=0?"Esgotado — avisar quando chegar":(inCart?"Adicionar mais ("+inCart+" no pedido)":"Adicionar ao pedido"))
+      +"</button></article>";
+  });
+  document.getElementById("catalogo").innerHTML=html;
+  renderCartBar();
+}
+function cartTotals(){
+  var total=0,count=0;
+  Object.keys(cart).forEach(function(id){var p=partById(+id);total+=p.price*cart[id];count+=cart[id];});
+  return {total:total,count:count};
+}
+function renderCartBar(){
+  var t=cartTotals(),bar=document.getElementById("cartbar");
+  bar.classList.toggle("show",t.count>0);
+  document.getElementById("cart-total").textContent=money(t.total);
+  document.getElementById("cart-count").textContent=t.count+(t.count===1?" item":" itens")+" · tele-entrega grátis em Gravataí";
+}
+function addToCart(id){
+  var p=partById(id);
+  if(!p||(cart[id]||0)>=p.qty)return;
+  cart[id]=(cart[id]||0)+1;
+  renderCatalog();
+  if(document.getElementById("checkout").style.display!=="none")renderCheckout();
+}
+function changeQty(id,delta){
+  var p=partById(id);
+  cart[id]=(cart[id]||0)+delta;
+  if(cart[id]<=0)delete cart[id];
+  if(cart[id]>p.qty)cart[id]=p.qty;
+  renderCatalog();renderCheckout();
+}
+function openCheckout(){
+  document.getElementById("checkout").style.display="block";
+  document.getElementById("success").classList.remove("show");
+  renderCheckout();
+  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+}
+function renderCheckout(){
+  var html="",t=cartTotals();
+  Object.keys(cart).forEach(function(id){
+    var p=partById(+id);
+    html+='<div class="cartline"><span>'+p.name+'<br><small style="color:var(--muted)">'+money(p.price)+" un.</small></span>"
+      +'<span class="qty"><button type="button" onclick="changeQty('+p.id+',-1)">−</button><b>'+cart[id]+'</b>'
+      +'<button type="button" onclick="changeQty('+p.id+',1)">+</button></span>'
+      +"<b>"+money(p.price*cart[id])+"</b></div>";
+  });
+  document.getElementById("cart-lines").innerHTML=html||'<p style="color:var(--muted)">Pedido vazio.</p>';
+  document.getElementById("checkout-total").textContent=money(t.total);
+}
+function placeOrder(ev){
+  ev.preventDefault();
+  var t=cartTotals();
+  if(!t.count)return;
+  var items=[];
+  Object.keys(cart).forEach(function(id){
+    var p=partById(+id);
+    items.push({name:p.name,qty:cart[id],price:p.price});
+    p.qty-=cart[id];
+  });
+  var now=new Date();
+  var hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  var order={num:nextOrder++,client:document.getElementById("f-nome").value||"Cliente",
+    bairro:document.getElementById("f-bairro").value,items:items,status:0,when:hh};
+  orders.unshift(order);
+  cart={};
+  renderCatalog();
+  document.getElementById("cart-lines").innerHTML="";
+  document.getElementById("checkout-total").textContent=money(t.total);
+  document.getElementById("success-title").textContent="Pedido #"+order.num+" confirmado!";
+  document.getElementById("success-text").textContent="Recebido pela loja às "+hh+" · entrega em "+order.bairro
+    +" · total "+money(t.total)+". Agora troca para a visão da empresa e vê ele chegando no painel.";
+  document.getElementById("success").classList.add("show");
+  document.getElementById("success").scrollIntoView({behavior:"smooth"});
+}
+function orderTotal(o){return o.items.reduce(function(s,i){return s+i.qty*i.price;},0);}
+function pillClass(s){return ["novo","separando","entrega","entregue"][s];}
+function renderManagement(){
+  var separando=orders.filter(function(o){return o.status===1;}).length;
+  var entregues=orders.filter(function(o){return o.status===3;}).length;
+  var low=parts.filter(function(p){return p.qty<=LOW;}).length;
+  document.getElementById("kpis").innerHTML=
+    '<div class="kpi"><b>'+orders.length+'</b><span>Pedidos hoje</span></div>'
+    +'<div class="kpi"><b>'+separando+'</b><span>Em separação</span></div>'
+    +'<div class="kpi"><b>'+entregues+'</b><span>Entregues</span></div>'
+    +'<div class="kpi alert"><b>'+low+'</b><span>Estoque baixo</span></div>';
+  var html="";
+  orders.forEach(function(o){
+    var items=o.items.map(function(i){return i.qty+"× "+i.name;}).join("<br>");
+    var next=o.status<3?STATUS[o.status+1]:null;
+    html+='<div class="order"><div class="top"><span class="num">Pedido #'+o.num+'</span>'
+      +'<span class="pill '+pillClass(o.status)+'">'+STATUS[o.status]+"</span></div>"
+      +'<div class="who">'+o.client+" · "+o.bairro+" · recebido às "+o.when+"</div>"
+      +'<div class="items">'+items+'</div>'
+      +'<div class="meta"><b>'+money(orderTotal(o))+"</b>"
+      +(next?'<button class="advance" onclick="advanceOrder('+o.num+')">Avançar: '+next+" →</button>"
+            :'<button class="advance" disabled>Concluído ✓</button>')
+      +"</div></div>";
+  });
+  document.getElementById("orders").innerHTML=html;
+  var del=orders.filter(function(o){return o.status>=1;});
+  document.getElementById("deliveries").innerHTML=del.length?del.map(function(o){
+    return '<div class="delivery"><span><b>#'+o.num+"</b> · "+o.client+'<br><span class="where">'+o.bairro+" · "+o.items.reduce(function(s,i){return s+i.qty;},0)+' itens</span></span>'
+      +'<span class="pill '+pillClass(o.status)+'">'+STATUS[o.status]+"</span></div>";
+  }).join(""):'<p style="color:var(--muted)">Nenhuma entrega em andamento.</p>';
+  document.getElementById("stock-rows").innerHTML=parts.map(function(p){
+    var sit=p.qty<=0?'<span class="stock out">Esgotado</span>':(p.qty<=LOW?'<span class="stock low">Repor</span>':'<span class="stock ok">OK</span>');
+    return '<tr class="'+(p.qty<=LOW?"lowrow":"")+'"><td>'+p.code+"</td><td>"+p.name+"</td><td>"+p.cat+"</td><td>"
+      +money(p.price)+"</td><td><b>"+p.qty+"</b></td><td>"+sit+"</td></tr>";
+  }).join("");
+}
+function advanceOrder(num){
+  for(var i=0;i<orders.length;i++)if(orders[i].num===num&&orders[i].status<3)orders[i].status++;
+  renderManagement();
+}
+renderCategories();
+renderCatalog();
+</script>
+</body>
+</html>
